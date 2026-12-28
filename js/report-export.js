@@ -324,7 +324,7 @@
               <img src="assets/logo-ubnpeo.png" alt="ตราสัญลักษณ์สำนักงานศึกษาธิการจังหวัดอุบลราชธานี" class="rep-crest-img" width="50" height="50">
             </div>
             <div>
-              <h2 class="rep-title">รายงานสรุปสถิติกองบุญ บัวบุญ ๒๓๕ อุบลราชธานี</h2>
+              <h2 class="rep-title">รายงานสรุปสถิติกองบุญ บัวบุญ 235 อุบลราชธานี</h2>
               <p class="rep-subtitle">งานตักบาตรพระ 235 รูป ฉลอง 235 ปี เมืองอุบลราชธานี เนื่องในวันครูแห่งชาติ ครั้งที่ 71</p>
             </div>
           </div>
@@ -661,7 +661,7 @@
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 44px "Google Sans", "Noto Sans Thai", sans-serif';
-    ctx.fillText('รายงานสรุปสถิติกองบุญ บัวบุญ ๒๓๕ อุบลราชธานี', 164, 106);
+    ctx.fillText('รายงานสรุปสถิติกองบุญ บัวบุญ 235 อุบลราชธานี', 164, 106);
 
     ctx.fillStyle = COLORS.gold200;
     ctx.font = '600 24px "Google Sans", "Noto Sans Thai", sans-serif';

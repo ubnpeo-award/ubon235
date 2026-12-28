@@ -779,7 +779,7 @@
 
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 44px "Google Sans", "Noto Sans Thai", sans-serif';
-    ctx.fillText('บัวบุญ ๒๓๕ อุบลราชธานี', 480, 158);
+    ctx.fillText('บัวบุญ 235 อุบลราชธานี', 480, 158);
 
     ctx.fillStyle = '#FDF2DA';
     ctx.font = '500 24px "Google Sans", "Noto Sans Thai", sans-serif';

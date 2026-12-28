@@ -1,5 +1,5 @@
 /* ==========================================================================
-   บัวบุญ ๒๓๕ อุบลราชธานี — Design System & Responsive Stylesheet
+   บัวบุญ 235 อุบลราชธานี — Design System & Responsive Stylesheet
    World: Ubon Civic Merit Ledger & Pha Kab Bua Woven Silk Folio
    Typography: Google Sans (+ Noto Sans Thai fallback for Thai diacritics)
    ========================================================================== */
@@ -379,6 +379,27 @@ code {
 
 @media (max-width: 900px) {
   .site-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-inner {
+    min-block-size: 58px;
+    padding-block: 0.45rem;
+    gap: 0.5rem;
+  }
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-name {
+    font-size: 0.98rem;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+  }
+  .site-header .header-visitor-chip {
     display: none;
   }
 }
@@ -772,6 +793,7 @@ main {
 
 .bento-quorum { grid-column: span 7; }
 .bento-finance { grid-column: span 5; background-color: var(--plum-900); color: #FFFFFF; border-color: var(--plum-800); }
+.bento-donuts { grid-column: span 12; }
 .bento-big { grid-column: span 4; }
 .bento-small { grid-column: span 4; }
 .bento-countdown { grid-column: span 4; background-color: var(--surface-gold); border-color: var(--saffron-border); }
@@ -782,6 +804,7 @@ main {
 @media (max-width: 1024px) {
   .bento-quorum { grid-column: span 12; }
   .bento-finance { grid-column: span 12; }
+  .bento-donuts { grid-column: span 12; }
   .bento-big,
   .bento-small { grid-column: span 6; }
   .bento-countdown { grid-column: span 12; }
@@ -792,19 +815,11 @@ main {
 
 @media (max-width: 720px) {
   .bento-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.9rem;
   }
-  .bento-quorum,
-  .bento-finance,
-  .bento-donuts,
-  .bento-big,
-  .bento-small,
-  .bento-countdown,
-  .bento-donors,
-  .bento-visitors,
-  .bento-survey {
-    grid-column: span 1;
+  .bento-grid > * {
+    grid-column: 1 / -1 !important;
   }
 }
 
@@ -2120,6 +2135,12 @@ main {
   gap: 1rem;
 }
 
+@media (max-width: 480px) {
+  .poster-thumbs {
+    grid-template-columns: 1fr;
+  }
+}
+
 .poster-btn {
   padding: 0;
   border: 1.5px solid var(--line);
@@ -2683,10 +2704,6 @@ dialog::backdrop {
    Donut Charts & Executive Bento Report Studio (Web + A4 Print PDF)
    ========================================================================== */
 
-.bento-donuts {
-  grid-column: span 12;
-}
-
 .donut-dual-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2733,6 +2750,20 @@ dialog::backdrop {
   align-items: center;
   gap: 1.25rem;
   flex-wrap: wrap;
+}
+
+@media (max-width: 520px) {
+  .donut-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .donut-svg {
+    margin-inline: auto;
+  }
+  .donut-legend {
+    flex: none;
+    width: 100%;
+  }
 }
 
 .donut-svg {

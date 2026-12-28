@@ -682,7 +682,7 @@
     const res = await fetch(`${cleaned}?action=health`, { method: 'GET', redirect: 'follow' });
     if (!res.ok) throw new Error(`ไม่สามารถเชื่อมต่อได้ (HTTP ${res.status})`);
     const data = await res.json();
-    if (!data || !data.ok) throw new Error('ปลายทางไม่ตอบกลับในรูปแบบของระบบ บัวบุญ ๒๓๕');
+    if (!data || !data.ok) throw new Error('ปลายทางไม่ตอบกลับในรูปแบบของระบบ บัวบุญ 235');
     return data;
   }
 
