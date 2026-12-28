@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>หลังบ้านผู้ดูแลระบบ — บัวบุญ ๒๓๕ อุบลราชธานี</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2B1638">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B1638'/%3E%3Cpath d='M32 11c6.4 8.5 9.6 16.5 9.6 23.4a9.6 9.6 0 1 1-19.2 0C22.4 27.5 25.6 19.5 32 11z' fill='none' stroke='%23F4DC9F' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M22.7 36.8C14.4 35.7 9 30.4 8 21.8c7.5 1.9 12.5 5.3 14.9 10.1M41.3 36.8c8.3-1.1 13.7-6.4 14.7-15-7.5 1.9-12.5 5.3-14.9 10.1M12 46.7c5.9 4.8 12.8 6.6 20 6.6s14.1-1.8 20-6.6' fill='none' stroke='%23F4DC9F' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a href="#admin-main" class="skip-link">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand-link">
+        <span class="brand-emblem" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3c2.4 3.2 3.6 6.2 3.6 8.8a3.6 3.6 0 1 1-7.2 0C8.4 9.2 9.6 6.2 12 3z"/>
+            <path d="M8.5 13.8C5.4 13.4 3.4 11.4 3 8.2c2.8.7 4.7 2 5.6 3.8"/>
+            <path d="M15.5 13.8c3.1-.4 5.1-2.4 5.5-5.6-2.8.7-4.7 2-5.6 3.8"/>
+            <path d="M4.5 17.5c2.2 1.8 4.8 2.5 7.5 2.5s5.3-.7 7.5-2.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">ระบบหลังบ้าน บัวบุญ ๒๓๕</span>
+          <span class="brand-sub">ตรวจสลิป • สรุปยอด • ผลประเมิน • สถิติผู้เข้าชม</span>
+        </span>
+      </a>
+
+      <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+        <span class="header-visitor-chip" id="admin-mode-badge">กำลังตรวจสอบโหมด...</span>
+        <a href="index.html" class="btn btn-outline-light btn-sm">กลับหน้าจองกองบุญ</a>
+        <button type="button" id="logout-btn" class="btn btn-outline-light btn-sm" hidden>ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="admin-main" tabindex="-1">
+    <!-- Admin Login Gate -->
+    <section id="login-view" class="container admin-login-wrap" aria-labelledby="login-heading">
+      <div class="admin-login-card">
+        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+          <span class="tile-icon tile-icon-saffron" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 3v5c0 4.8-3 8.6-7 10-4-1.4-7-5.2-7-10V6l7-3z"/>
+              <path d="M9.5 12l1.8 1.8 3.5-3.6"/>
+            </svg>
+          </span>
+          <div>
+            <h1 id="login-heading" style="font-size: 1.35rem; color: var(--plum-900);">เข้าสู่ระบบผู้ดูแลระบบ</h1>
+            <p style="font-size: 0.88rem; color: var(--ink-500);">สำหรับคณะผู้จัดงานตรวจสอบยอดและสลิปโอนเงิน</p>
+          </div>
+        </div>
+
+        <form id="admin-login-form" novalidate>
+          <div class="field">
+            <label for="admin-pin">รหัสผ่านผู้ดูแลระบบ <span class="req-star" aria-hidden="true">*</span></label>
+            <div style="display: flex; gap: 0.5rem;">
+              <input
+                type="password"
+                id="admin-pin"
+                name="pin"
+                class="input"
+                autocomplete="current-password"
+                required
+                placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
+              >
+              <button
+                type="button"
+                id="toggle-pin-btn"
+                class="btn btn-outline btn-sm"
+                aria-pressed="false"
+                aria-label="แสดงรหัสผ่าน"
+                style="flex: none;"
+              >
+                แสดง
+              </button>
+            </div>
+            <span id="demo-pin-hint" class="field-hint" hidden>
+              โหมดทดสอบ (Demo Mode): รหัสผ่านเริ่มต้นคือ <code>ubon235admin</code>
+            </span>
+          </div>
+
+          <div id="login-error" class="form-alert is-error" hidden role="alert" style="margin-bottom: 0.9rem;"></div>
+
+          <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width: 100%;">
+            เข้าสู่ระบบตรวจสอบยอด
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Admin Dashboard Workspace -->
+    <section id="dashboard-view" class="section" hidden aria-labelledby="dash-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h1 id="dash-heading" style="font-size: clamp(1.45rem, 1.15rem + 1vw, 1.95rem);">แดชบอร์ดตรวจสอบยอดและสลิปโอนเงิน</h1>
+            <p class="section-lead" id="dash-sync-subtitle">งานตักบาตรพระ 235 รูป ฉลอง 235 ปี เมืองอุบลราชธานี • วันครูแห่งชาติ ครั้งที่ 71</p>
+          </div>
+          <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <button type="button" id="admin-refresh-btn" class="btn btn-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>
+              </svg>
+              รีเฟรชข้อมูล
+            </button>
+            <button type="button" id="admin-print-pdf-btn" class="btn btn-outline btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"/>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                <rect x="6" y="14" width="12" height="8"/>
+              </svg>
+              พิมพ์ PDF
+            </button>
+            <button type="button" id="admin-save-png-btn" class="btn btn-primary btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+              บันทึกภาพสถิติ
+            </button>
+            <button type="button" id="export-csv-btn" class="btn btn-plum btn-sm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              ส่งออก Excel / CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="admin-kpi-grid">
+          <div class="bento-tile" style="background: var(--plum-900); color: #FFFFFF; border-color: var(--plum-800);">
+            <div class="tile-title" style="color: var(--gold-200);">ยอดเงินยืนยันแล้ว</div>
+            <div class="metric-row">
+              <span class="metric-value" style="color: #FFFFFF;" id="kpi-verified-baht">--</span>
+              <span class="metric-unit" style="color: rgba(255,245,226,0.8);">บาท</span>
+            </div>
+            <div class="metric-sub" style="color: rgba(255,245,226,0.82);" id="kpi-total-baht-sub">รวมรอตรวจ -- บาท</div>
+          </div>
+
+          <div class="bento-tile">
+            <div class="tile-title">รายการรอตรวจสลิป</div>
+            <div class="metric-row">
+              <span class="metric-value" style="color: var(--pending-fg);" id="kpi-pending-count">--</span>
+              <span class="metric-unit">รายการ</span>
+            </div>
+            <div class="metric-sub" id="kpi-pending-baht">ยอดรอตรวจ -- บาท</div>
+          </div>
+
+          <div class="bento-tile">
+            <div class="tile-title">กองบุญใหญ่ (2,000 บาท)</div>
+            <div class="metric-row">
+              <span class="metric-value" id="kpi-big-booked">--</span>
+              <span class="metric-unit">/ 50 กองบุญ</span>
+            </div>
+            <div class="metric-sub" id="kpi-big-rem">คงเหลือ -- กองบุญ</div>
+          </div>
+
+          <div class="bento-tile">
+            <div class="tile-title">กองบุญเล็ก (1,000 บาท)</div>
+            <div class="metric-row">
+              <span class="metric-value" id="kpi-small-booked">--</span>
+              <span class="metric-unit">/ 50 กองบุญ</span>
+            </div>
+            <div class="metric-sub" id="kpi-small-rem">คงเหลือ -- กองบุญ</div>
+          </div>
+
+          <div class="bento-tile">
+            <div class="tile-title">ผู้เข้าชม &amp; ความพึงพอใจ</div>
+            <div class="metric-row">
+              <span class="metric-value" id="kpi-visitors">--</span>
+              <span class="metric-unit">ครั้ง</span>
+            </div>
+            <div class="metric-sub" id="kpi-survey-summary">ประเมินเฉลี่ย -- / 5.00</div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="admin-tabs" role="tablist" aria-label="หมวดหมู่ข้อมูลหลังบ้าน">
+          <button type="button" class="admin-tab" role="tab" id="tab-bookings" aria-controls="panel-bookings" aria-selected="true">
+            รายการจองและตรวจสลิป
+          </button>
+          <button type="button" class="admin-tab" role="tab" id="tab-report" aria-controls="panel-report" aria-selected="false">
+            รายงานเบนโตะ &amp; กราฟ (PDF/ภาพ)
+          </button>
+          <button type="button" class="admin-tab" role="tab" id="tab-surveys" aria-controls="panel-surveys" aria-selected="false">
+            ผลแบบประเมิน 5 ข้อ
+          </button>
+          <button type="button" class="admin-tab" role="tab" id="tab-visitors" aria-controls="panel-visitors" aria-selected="false">
+            สถิติผู้เข้าใช้งาน
+          </button>
+          <button type="button" class="admin-tab" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false">
+            เชื่อมต่อ Google Sheets &amp; ตั้งค่า
+          </button>
+        </div>
+
+        <!-- Panel 1: Bookings Table -->
+        <div id="panel-bookings" role="tabpanel" aria-labelledby="tab-bookings">
+          <search>
+            <div class="admin-toolbar">
+              <label for="filter-search" class="visually-hidden">ค้นหารายการจอง</label>
+              <input
+                type="search"
+                id="filter-search"
+                class="input"
+                placeholder="ค้นหารหัสจอง ชื่อเจ้าภาพ เบอร์โทร หรือโรงเรียน/หน่วยงาน..."
+              >
+              <label for="filter-status" class="visually-hidden">กรองตามสถานะ</label>
+              <select id="filter-status" class="select">
+                <option value="all">สถานะทั้งหมด</option>
+                <option value="pending">รอตรวจสอบสลิป</option>
+                <option value="verified">ยืนยันการจองแล้ว</option>
+                <option value="rejected">ไม่อนุมัติ</option>
+              </select>
+              <label for="filter-tier" class="visually-hidden">กรองตามประเภทกองบุญ</label>
+              <select id="filter-tier" class="select">
+                <option value="all">กองบุญทุกประเภท</option>
+                <option value="big">มีกองบุญใหญ่ (2,000)</option>
+                <option value="small">มีกองบุญเล็ก (1,000)</option>
+              </select>
+            </div>
+          </search>
+
+          <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="bookings-table-caption">
+            <table class="data-table">
+              <caption id="bookings-table-caption">รายการจองกองบุญกล่องตักบาตรทั้งหมด (<span id="table-count">0</span> รายการ)</caption>
+              <thead>
+                <tr>
+                  <th scope="col">รหัสจอง</th>
+                  <th scope="col">เจ้าภาพ / หน่วยงาน</th>
+                  <th scope="col">เบอร์โทร</th>
+                  <th scope="col">กองบุญ</th>
+                  <th scope="col">ยอดเงิน</th>
+                  <th scope="col">เวลาโอน</th>
+                  <th scope="col">สถานะ</th>
+                  <th scope="col">ตรวจสอบ</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody">
+                <tr><td colspan="8" class="empty-state">กำลังโหลดรายการจอง...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Panel 1B: Executive Bento Report & Charts Studio (PDF / PNG) -->
+        <div id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+          <div class="report-toolbar">
+            <label class="checkbox-row" style="padding: 0;">
+              <input type="checkbox" id="pdf-include-table" checked>
+              <span>แนบทะเบียนรายชื่อเจ้าภาพและสถานะการตรวจสอบในหน้า 2 <span class="nw">(สำหรับพิมพ์ PDF)</span></span>
+            </label>
+            <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+              <button type="button" id="report-panel-pdf-btn" class="btn btn-plum btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polyline points="6 9 6 2 18 2 18 9"/>
+                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                  <rect x="6" y="14" width="12" height="8"/>
+                </svg>
+                พิมพ์ / บันทึกเป็น PDF (A4)
+              </button>
+              <button type="button" id="report-panel-png-btn" class="btn btn-primary btn-sm">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <rect x="3" y="3" width="18" height="18" rx="2"/>
+                  <circle cx="8.5" cy="8.5" r="1.5"/>
+                  <polyline points="21 15 16 10 5 21"/>
+                </svg>
+                บันทึกเป็นไฟล์ภาพ (PNG คมชัดสูง)
+              </button>
+            </div>
+          </div>
+          <div id="admin-report-preview"></div>
+        </div>
+
+        <!-- Panel 2: 5-Question Survey Analytics -->
+        <div id="panel-surveys" role="tabpanel" aria-labelledby="tab-surveys" hidden>
+          <div class="dual-section-grid">
+            <div class="sheet-panel">
+              <h2 style="font-size: 1.24rem; margin-bottom: 0.35rem;">คะแนนเฉลี่ยรายข้อ (แบบประเมิน 5 ข้อ)</h2>
+              <p class="section-lead" style="margin-bottom: 1.25rem;" id="survey-panel-meta">จากผู้ประเมินทั้งหมด -- ราย</p>
+              <div id="survey-bars-container" class="survey-bar-list"></div>
+            </div>
+
+            <div class="sheet-panel">
+              <h2 style="font-size: 1.24rem; margin-bottom: 0.35rem;">ข้อเสนอแนะจากผู้ร่วมบุญ</h2>
+              <p class="section-lead" style="margin-bottom: 1rem;">ความคิดเห็นที่ส่งเข้ามาพร้อมการจองกองบุญ</p>
+              <ul id="survey-comments-list" class="donor-ledger" role="list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Visitor Analytics -->
+        <div id="panel-visitors" role="tabpanel" aria-labelledby="tab-visitors" hidden>
+          <div class="sheet-panel">
+            <div class="section-head" style="margin-bottom: 1rem;">
+              <div>
+                <h2 style="font-size: 1.24rem;">แนวโน้มผู้เข้าใช้งานเว็บไซต์รายวัน (14 วันล่าสุด)</h2>
+                <p class="section-lead">ยอดสะสมทั้งหมด <strong class="tabular" id="visitors-panel-total">--</strong> ครั้ง • วันนี้ <strong class="tabular" id="visitors-panel-today">--</strong> ครั้ง</p>
+              </div>
+            </div>
+            <div id="visit-bars-container" class="visit-bars" role="img" aria-label="กราฟแท่งจำนวนผู้เข้าชมรายวัน"></div>
+          </div>
+        </div>
+
+        <!-- Panel 4: Google Sheets & Drive Settings -->
+        <div id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
+          <div class="dual-section-grid">
+            <div class="sheet-panel">
+              <h2 style="font-size: 1.24rem; margin-bottom: 0.35rem;">เชื่อมต่อ Google Apps Script (Sheets + Drive)</h2>
+              <p class="section-lead" style="margin-bottom: 1.15rem;">
+                วาง URL ของ Google Apps Script Web App (ลงท้ายด้วย <code>/exec</code>) เพื่อเชื่อมต่อฐานข้อมูลจริงทันที และอย่าลืมคัดลอกไปใส่ในไฟล์ <code>js/config.js</code> ก่อนอัปโหลดขึ้น GitHub Pages เพื่อให้ผู้ใช้งานทุกคนเชื่อมฐานข้อมูลเดียวกัน
+              </p>
+
+              <form id="gas-url-form" novalidate>
+                <div class="field">
+                  <label for="gas-url-input">Google Apps Script Web App URL</label>
+                  <span class="field-hint">ตัวอย่าง: https://script.google.com/macros/s/AKfycb.../exec</span>
+                  <input
+                    type="url"
+                    id="gas-url-input"
+                    class="input"
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    autocorrect="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                  >
+                </div>
+
+                <div id="gas-status-alert" class="form-alert" hidden role="status" style="margin-bottom: 0.9rem;"></div>
+
+                <div style="display: flex; gap: 0.65rem; flex-wrap: wrap;">
+                  <button type="button" id="test-gas-btn" class="btn btn-outline btn-sm">ทดสอบการเชื่อมต่อ</button>
+                  <button type="submit" class="btn btn-primary btn-sm">บันทึก URL ในเบราว์เซอร์นี้</button>
+                  <button type="button" id="clear-gas-btn" class="btn btn-ghost btn-sm">กลับไปใช้โหมดทดสอบ</button>
+                </div>
+              </form>
+
+              <div style="margin-top: 1.35rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--ink-700);">
+                <strong>สรุป 4 ขั้นตอนขึ้นระบบจริง (อ่านฉบับเต็มใน <code>SETUP-GAS-GITHUB.md</code>):</strong>
+                <ol style="margin: 0.45rem 0 0; padding-left: 1.25rem; display: grid; gap: 0.3rem;">
+                  <li>สร้าง Google Sheet &gt; Extensions &gt; Apps Script &gt; วางโค้ดจากไฟล์ <code>gas/Code.gs</code></li>
+                  <li>รันฟังก์ชัน <code>setupDatabase</code> 1 ครั้ง (สร้าง 4 ชีต + โฟลเดอร์เก็บสลิปใน Google Drive อัตโนมัติ)</li>
+                  <li>กด Deploy &gt; Web app (Execute as: Me, Who has access: Anyone) แล้วคัดลอก URL</li>
+                  <li>นำ URL ใส่ใน <code>js/config.js</code> แล้วอัปโหลดขึ้น GitHub Pages</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="sheet-panel">
+              <h2 style="font-size: 1.24rem; margin-bottom: 0.35rem;">เปลี่ยนรหัสผ่านผู้ดูแลระบบ</h2>
+              <p class="section-lead" style="margin-bottom: 1.15rem;">รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 6 ตัวอักษร</p>
+
+              <form id="change-pin-form" novalidate>
+                <div class="field">
+                  <label for="new-pin-input">รหัสผ่านใหม่</label>
+                  <input type="password" id="new-pin-input" class="input" minlength="6" required autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร">
+                </div>
+                <div id="pin-change-alert" class="form-alert" hidden role="status" style="margin-bottom: 0.9rem;"></div>
+                <button type="submit" class="btn btn-plum btn-sm">บันทึกรหัสผ่านใหม่</button>
+              </form>
+
+              <div id="demo-reset-section" style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line);" hidden>
+                <h3 style="font-size: 1rem; color: var(--plum-900); margin-bottom: 0.35rem;">จัดการข้อมูลทดสอบ (Demo Mode)</h3>
+                <p style="font-size: 0.88rem; color: var(--ink-700); margin-bottom: 0.85rem;">รีเซ็ตข้อมูลการจองและสถิติตัวอย่างในเบราว์เซอร์กลับเป็นค่าเริ่มต้น</p>
+                <button type="button" id="reset-demo-btn" class="btn btn-outline btn-sm">รีเซ็ตข้อมูลตัวอย่าง</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Modal Dialog: Inspect Slip & Approve / Reject -->
+  <dialog id="inspect-dialog" class="modal modal-wide" closedby="any" aria-labelledby="inspect-title">
+    <div class="modal-header">
+      <h1 id="inspect-title">ตรวจสอบสลิปและรายละเอียดการจอง</h1>
+      <button type="button" class="modal-close-btn" data-close-dialog="inspect-dialog" aria-label="ปิดหน้าต่างตรวจสอบ">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="slip-inspect-grid">
+        <div class="slip-inspect-box">
+          <div id="inspect-slip-slot"></div>
+          <div style="margin-top: 0.7rem;">
+            <a id="inspect-drive-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" hidden>
+              เปิดไฟล์ต้นฉบับใน Google Drive
+            </a>
+          </div>
+        </div>
+
+        <div style="display: grid; gap: 0.85rem;">
+          <div id="inspect-details"></div>
+
+          <div class="field" style="margin-bottom: 0;">
+            <label for="inspect-admin-note">หมายเหตุเจ้าหน้าที่ (แสดงให้ผู้จองเห็นเมื่อตรวจสถานะ)</label>
+            <textarea id="inspect-admin-note" class="textarea" style="min-block-size: 74px;" placeholder="เช่น ตรวจสอบยอดเข้าบัญชีเรียบร้อยแล้ว หรือ ยอดโอนไม่ตรงกรุณาติดต่อเจ้าหน้าที่"></textarea>
+          </div>
+
+          <div id="inspect-alert" class="form-alert" hidden role="status"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-success" data-set-status="verified" autofocus>ยืนยันยอดถูกต้อง</button>
+      <button type="button" class="btn btn-outline" data-set-status="pending">ตั้งเป็นรอตรวจ</button>
+      <button type="button" class="btn btn-danger" data-set-status="rejected">ไม่อนุมัติ (คืนโควตา)</button>
+      <button type="button" class="btn btn-ghost" data-close-dialog="inspect-dialog">ปิด</button>
+    </div>
+  </dialog>
+
+  <div id="admin-announcer" aria-live="polite" class="visually-hidden"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/report-export.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
