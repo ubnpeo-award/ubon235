@@ -30,10 +30,41 @@ window.BUABOON_CONFIG = {
   },
 
   PAYMENT: {
-    ACCOUNT_NAME: 'นางสาว ตรงกมล บุตรโท',
-    PROMPTPAY_MASKED: 'xxx-xxx-6354',
-    ACCOUNT_NO_MASKED: '0200xxxx9757',
-    QR_IMAGE_PATH: 'assets/promptpay-qr.jpg',
+    BANK_NAME: 'MAKE by KBank (รับโอนได้ทุกธนาคาร)',
+    ACCOUNT_NAME: 'น.ส. ตรงกมล บุตรโท',
+    ACCOUNT_NO_MASKED: 'xxx-x-x2337-x',
+    QR_MODES: {
+      BIG_SINGLE: {
+        id: 'big-single',
+        pocketName: 'กล่องบุญใหญ่',
+        badgeText: 'QR ล็อกยอดอัตโนมัติ 2,000.00 บาท',
+        helperText: 'สแกน QR นี้ในแอปธนาคาร ยอดเงิน 2,000.00 บาท และชื่อกระเป๋า "กล่องบุญใหญ่" จะขึ้นให้อัตโนมัติ (1 กล่อง / 1 การโอน)',
+        refNo: '004654001245877',
+        imagePath: 'assets/qr-big-2000.jpg',
+        downloadName: 'QR-กล่องบุญใหญ่-2000บาท-บัวบุญ235.jpg',
+        lockedAmount: true,
+      },
+      SMALL_SINGLE: {
+        id: 'small-single',
+        pocketName: 'กล่องบุญเล็ก',
+        badgeText: 'QR ล็อกยอดอัตโนมัติ 1,000.00 บาท',
+        helperText: 'สแกน QR นี้ในแอปธนาคาร ยอดเงิน 1,000.00 บาท และชื่อกระเป๋า "กล่องบุญเล็ก" จะขึ้นให้อัตโนมัติ (1 กล่อง / 1 การโอน)',
+        refNo: '004621001245868',
+        imagePath: 'assets/qr-small-1000.jpg',
+        downloadName: 'QR-กล่องบุญเล็ก-1000บาท-บัวบุญ235.jpg',
+        lockedAmount: true,
+      },
+      MULTI_BOX: {
+        id: 'multi-box',
+        pocketName: 'กล่องบุญ (โอนรวมหลายกล่อง)',
+        badgeText: 'QR โอนยอดรวมหลายกล่อง (กรอกยอดตามจำนวนที่จอง)',
+        helperText: 'สำหรับจองหลายกล่องรวมในสลิปเดียว สแกน QR นี้แล้วกรอกยอดเงินให้ตรงกับยอดรวมที่เลือก (เข้ากระเป๋า "กล่องบุญ" แยกจากโครงการอื่นอัตโนมัติ)',
+        refNo: '004686001245895',
+        imagePath: 'assets/qr-multi-box.jpg',
+        downloadName: 'QR-กล่องบุญโอนรวม-บัวบุญ235.jpg',
+        lockedAmount: false,
+      },
+    },
   },
 
   QUOTA: {

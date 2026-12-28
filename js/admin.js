@@ -177,27 +177,71 @@
     });
   }
 
+  function getDuplicateSlipRefs() {
+    const counts = {};
+    if (!state.data || !state.data.bookings) return counts;
+    state.data.bookings.forEach((b) => {
+      if (b.status === 'rejected') return;
+      const r = String(b.slipRefNo || '').trim().toUpperCase();
+      if (!r) return;
+      counts[r] = (counts[r] || 0) + 1;
+    });
+    return counts;
+  }
+
+  function getBookingRiskFlags(b, dupMap) {
+    const flags = [];
+    const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
+    if (paid !== Number(b.totalAmount)) {
+      flags.push(`ยอดสลิป ${formatNumber(paid)} ≠ ยอดจอง ${formatNumber(b.totalAmount)}`);
+    }
+    const refKey = String(b.slipRefNo || '').trim().toUpperCase();
+    if (refKey && dupMap && dupMap[refKey] > 1 && b.status !== 'rejected') {
+      flags.push(`เลขอ้างอิงสลิปซ้ำ (${dupMap[refKey]} รายการ)`);
+    }
+    return flags;
+  }
+
   function getFilteredBookings() {
     if (!state.data) return [];
     const q = ($('filter-search').value || '').trim().toLowerCase();
     const status = $('filter-status').value;
     const tier = $('filter-tier').value;
+    const dupMap = getDuplicateSlipRefs();
 
     return state.data.bookings.filter((b) => {
-      if (status !== 'all' && b.status !== status) return false;
+      if (status === 'flagged') {
+        if (!getBookingRiskFlags(b, dupMap).length) return false;
+      } else if (status !== 'all' && b.status !== status) {
+        return false;
+      }
       if (tier === 'big' && b.bigQty <= 0) return false;
       if (tier === 'small' && b.smallQty <= 0) return false;
       if (q) {
-        const hay = `${b.ref} ${b.fullName} ${b.phone} ${b.organization} ${b.prayerNote}`.toLowerCase();
+        const hay = `${b.ref} ${b.fullName} ${b.phone} ${b.organization} ${b.transferAccountName || ''} ${b.transferBank || ''} ${b.slipRefNo || ''} ${b.prayerNote}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
   }
 
+  function isProxyTransfer(b) {
+    const donor = String(b.fullName || '').trim().replace(/\s+/g, '');
+    const payer = String(b.transferAccountName || '').trim().replace(/\s+/g, '');
+    if (!donor || !payer) return false;
+    return !donor.includes(payer) && !payer.includes(donor);
+  }
+
+  function resolveCloudPocket(b) {
+    if (b.bigQty === 1 && b.smallQty === 0) return 'กล่องบุญใหญ่ (2,000)';
+    if (b.bigQty === 0 && b.smallQty === 1) return 'กล่องบุญเล็ก (1,000)';
+    return 'กล่องบุญ (โอนรวม)';
+  }
+
   function renderBookingsTable() {
     const tbody = $('bookings-tbody');
     const list = getFilteredBookings();
+    const dupMap = getDuplicateSlipRefs();
     $('table-count').textContent = formatNumber(list.length);
 
     if (!list.length) {
@@ -206,26 +250,45 @@
     }
 
     tbody.innerHTML = list
-      .map(
-        (b) => `
+      .map((b) => {
+        const flags = getBookingRiskFlags(b, dupMap);
+        const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
+        const proxy = isProxyTransfer(b);
+        const flagHtml = flags.length
+          ? flags.map((f) => `<div class="reconcile-flag">${escapeHtml(f)}</div>`).join('')
+          : '';
+        return `
       <tr>
         <th scope="row" class="tabular">${escapeHtml(b.ref)}</th>
         <td>
           <div style="font-weight: 700; color: var(--ink-900);">${escapeHtml(b.fullName)}</div>
           ${b.organization ? `<div style="font-size: 0.82rem; color: var(--ink-500);">${escapeHtml(b.organization)}</div>` : ''}
+          <div class="tabular" style="font-size: 0.8rem; color: var(--ink-500);">${escapeHtml(b.phone)}</div>
+          ${flagHtml}
         </td>
-        <td class="tabular">${escapeHtml(b.phone)}</td>
+        <td>
+          <div style="font-weight: 600; color: var(--plum-900);">${escapeHtml(b.transferAccountName || '-')}</div>
+          ${b.transferBank ? `<div style="font-size: 0.8rem; color: var(--ink-500);">${escapeHtml(b.transferBank)}</div>` : ''}
+          <div style="font-size: 0.76rem; color: var(--saffron-text); font-weight: 600; margin-top: 0.15rem;">กระเป๋า: ${escapeHtml(resolveCloudPocket(b))}</div>
+          ${proxy ? '<span class="proxy-payer-tag">โอนแทนเจ้าภาพ</span>' : ''}
+        </td>
         <td class="tabular">${escapeHtml(formatBoxes(b.bigQty, b.smallQty))}</td>
-        <td class="tabular" style="font-weight: 700; color: var(--plum-900);">${formatNumber(b.totalAmount)} บาท</td>
-        <td class="tabular" style="font-size: 0.84rem; color: var(--ink-700);">${escapeHtml(b.transferDateTime || b.createdAt)}</td>
+        <td class="tabular">
+          <div style="font-weight: 700; color: var(--plum-900);">${formatNumber(b.totalAmount)} บาท</div>
+          ${paid !== b.totalAmount ? `<div style="font-size: 0.78rem; color: var(--rejected-fg); font-weight: 600;">สลิป ${formatNumber(paid)} บาท</div>` : ''}
+        </td>
+        <td class="tabular" style="font-size: 0.84rem; color: var(--ink-700);">
+          <div>${escapeHtml(b.transferDateTime || b.createdAt)}</div>
+          ${b.slipRefNo ? `<div style="font-size: 0.78rem; color: var(--ink-500);">Ref: ${escapeHtml(b.slipRefNo)}</div>` : ''}
+        </td>
         <td>${statusBadgeHtml(b.status)}</td>
         <td>
           <button type="button" class="btn btn-outline btn-sm" data-inspect-ref="${escapeHtml(b.ref)}">
             ตรวจสลิป
           </button>
         </td>
-      </tr>`
-      )
+      </tr>`;
+      })
       .join('');
   }
 
@@ -325,6 +388,11 @@
       driveLink.hidden = true;
     }
 
+    const dupMap = getDuplicateSlipRefs();
+    const flags = getBookingRiskFlags(booking, dupMap);
+    const paid = Number(booking.transferredAmount) > 0 ? Number(booking.transferredAmount) : Number(booking.totalAmount);
+    const diff = paid - Number(booking.totalAmount);
+
     $('inspect-details').innerHTML = `
       <div class="voucher-stub">
         <div class="voucher-stub-head">
@@ -332,11 +400,16 @@
           ${statusBadgeHtml(booking.status)}
         </div>
         <div class="voucher-stub-body">
-          <div class="voucher-row"><span class="voucher-key">เจ้าภาพ</span><span class="voucher-val">${escapeHtml(booking.fullName)}</span></div>
+          ${flags.length ? `<div class="form-alert is-error" style="padding:0.55rem 0.75rem; font-size:0.84rem;">${flags.map(escapeHtml).join(' • ')}</div>` : ''}
+          <div class="voucher-row"><span class="voucher-key">เจ้าภาพผู้จอง</span><span class="voucher-val">${escapeHtml(booking.fullName)}</span></div>
           <div class="voucher-row"><span class="voucher-key">หน่วยงาน/โรงเรียน</span><span class="voucher-val">${escapeHtml(booking.organization || '-')}</span></div>
           <div class="voucher-row"><span class="voucher-key">เบอร์โทร</span><span class="voucher-val tabular">${escapeHtml(booking.phone)}</span></div>
+          <div class="voucher-row"><span class="voucher-key">ชื่อบัญชีผู้โอน (ตามสลิป)</span><span class="voucher-val" style="color: var(--plum-900);">${escapeHtml(booking.transferAccountName || '-')}</span></div>
+          <div class="voucher-row"><span class="voucher-key">กระเป๋า MAKE ที่รับโอน</span><span class="voucher-val" style="color: var(--saffron-text);">${escapeHtml(resolveCloudPocket(booking))}</span></div>
+          <div class="voucher-row"><span class="voucher-key">ธนาคารต้นทาง</span><span class="voucher-val">${escapeHtml(booking.transferBank || '-')}</span></div>
+          <div class="voucher-row"><span class="voucher-key">เลขที่อ้างอิงสลิป</span><span class="voucher-val tabular">${escapeHtml(booking.slipRefNo || '-')}</span></div>
           <div class="voucher-row"><span class="voucher-key">จำนวนกองบุญ</span><span class="voucher-val">${escapeHtml(formatBoxes(booking.bigQty, booking.smallQty))}</span></div>
-          <div class="voucher-row"><span class="voucher-key">ยอดเงิน</span><span class="voucher-val tabular" style="font-size: 1.05rem; color: var(--plum-900);">${formatNumber(booking.totalAmount)} บาท</span></div>
+          <div class="voucher-row"><span class="voucher-key">ยอดกองบุญ / ยอดตามสลิป</span><span class="voucher-val tabular" style="font-size: 1.02rem; color: ${diff === 0 ? 'var(--plum-900)' : 'var(--rejected-fg)'};">${formatNumber(booking.totalAmount)} / ${formatNumber(paid)} บาท</span></div>
           <div class="voucher-row"><span class="voucher-key">เวลาโอนตามสลิป</span><span class="voucher-val tabular">${escapeHtml(booking.transferDateTime || booking.createdAt)}</span></div>
           ${booking.prayerNote ? `<div class="voucher-row"><span class="voucher-key">คำอธิษฐาน</span><span class="voucher-val">${escapeHtml(booking.prayerNote)}</span></div>` : ''}
           ${booking.verifiedAt ? `<div class="voucher-row"><span class="voucher-key">ตรวจล่าสุดเมื่อ</span><span class="voucher-val tabular">${escapeHtml(booking.verifiedAt)}</span></div>` : ''}
@@ -374,8 +447,151 @@
   }
 
   /* ==========================================================================
-   * UTF-8 BOM CSV Export (Opens Cleanly in Microsoft Excel with Thai)
+   * Real Multi-Sheet Excel (.xlsx) & UTF-8 BOM CSV Reconciliation Export
    * ======================================================================== */
+
+  function exportBookingsExcel() {
+    const rows = getFilteredBookings();
+    if (!rows.length) {
+      announce('ไม่มีข้อมูลรายการจองสำหรับส่งออก Excel');
+      return;
+    }
+
+    if (typeof window.XLSX === 'undefined') {
+      // Offline fallback if CDN script did not load
+      exportBookingsCsv();
+      return;
+    }
+
+    const dupMap = getDuplicateSlipRefs();
+    const statusLabel = (s) => (s === 'verified' ? 'ยืนยันแล้ว' : s === 'rejected' ? 'ไม่อนุมัติ' : 'รอตรวจสอบ');
+
+    // Sheet 1: Statement Reconciliation Ledger (sorted cleanly for bank cross-check)
+    const sheet1Data = rows.map((b, idx) => {
+      const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
+      const diff = paid - Number(b.totalAmount);
+      const flags = getBookingRiskFlags(b, dupMap);
+      return {
+        'ลำดับ': idx + 1,
+        'รหัสจอง': b.ref,
+        'สถานะ': statusLabel(b.status),
+        'วัน-เวลาโอนตามสลิป': b.transferDateTime || b.createdAt,
+        'กระเป๋า MAKE by KBank': resolveCloudPocket(b),
+        'ชื่อเจ้าของบัญชีผู้โอน (ตามสลิป)': b.transferAccountName || '-',
+        'ลักษณะการโอน': isProxyTransfer(b) ? 'โอนแทนเจ้าภาพ (คนละชื่อ)' : 'โอนเอง',
+        'ธนาคารต้นทาง': b.transferBank || '-',
+        'เลขที่อ้างอิงสลิป (Ref)': b.slipRefNo || '-',
+        'ยอดโอนตามสลิป (บาท)': paid,
+        'ยอดกองบุญที่ต้องชำระ (บาท)': b.totalAmount,
+        'ผลต่างยอดเงิน (บาท)': diff,
+        'ผลการตรวจอัตโนมัติ': flags.length ? flags.join(' | ') : 'ปกติ',
+        'กองบุญใหญ่ (2,000)': b.bigQty,
+        'กองบุญเล็ก (1,000)': b.smallQty,
+        'ชื่อเจ้าภาพผู้จอง': b.fullName,
+        'โรงเรียน/หน่วยงาน': b.organization || '',
+        'เบอร์โทรติดต่อ': b.phone,
+        'คำอธิษฐาน': b.prayerNote || '',
+        'หมายเหตุแอดมิน': b.adminNote || '',
+        'เวลาตรวจสอบ': b.verifiedAt || '',
+        'ลิงก์สลิป Google Drive': b.slipViewUrl || '',
+      };
+    });
+
+    // Sheet 2: Accounting Summary by Cloud Pocket, Status & Bank
+    const stats = state.data.stats;
+    const pocketAgg = {
+      'กล่องบุญใหญ่ (2,000)': { count: 0, amount: 0, verified: 0, pending: 0 },
+      'กล่องบุญเล็ก (1,000)': { count: 0, amount: 0, verified: 0, pending: 0 },
+      'กล่องบุญ (โอนรวม)': { count: 0, amount: 0, verified: 0, pending: 0 },
+    };
+    const bankAgg = {};
+    rows.forEach((b) => {
+      if (b.status === 'rejected') return;
+      const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
+      const pocket = resolveCloudPocket(b);
+      pocketAgg[pocket].count += 1;
+      pocketAgg[pocket].amount += paid;
+      if (b.status === 'verified') pocketAgg[pocket].verified += paid;
+      else pocketAgg[pocket].pending += paid;
+
+      const bank = b.transferBank || 'ไม่ระบุธนาคาร';
+      if (!bankAgg[bank]) bankAgg[bank] = { count: 0, amount: 0, verified: 0, pending: 0 };
+      bankAgg[bank].count += 1;
+      bankAgg[bank].amount += paid;
+      if (b.status === 'verified') bankAgg[bank].verified += paid;
+      else bankAgg[bank].pending += paid;
+    });
+
+    const summaryRows = [
+      ['รายงานสรุปยอดตรวจเทียบ MAKE by KBank — บัวบุญ ๒๓๕ อุบลราชธานี', '', '', ''],
+      ['บัญชีรับโอน', 'น.ส. ตรงกมล บุตรโท (MAKE by KBank เลขที่บัญชี xxx-x-x2337-x)', '', ''],
+      ['วันที่ส่งออกรายงาน', new Date().toLocaleString('th-TH'), '', ''],
+      [],
+      ['สรุปยอดแยกตาม 3 กระเป๋า MAKE by KBank (Cloud Pocket)', 'จำนวนรายการ', 'ยอดรวม (บาท)', 'ยืนยันแล้ว / รอตรวจ (บาท)'],
+      ...Object.keys(pocketAgg).map((pk) => {
+        const rec = pocketAgg[pk];
+        return [
+          pk,
+          rec.count,
+          rec.amount,
+          `ยืนยัน ${rec.verified.toLocaleString('th-TH')} / รอตรวจ ${rec.pending.toLocaleString('th-TH')}`,
+        ];
+      }),
+      [],
+      ['หมวดสรุปยอดกองบุญ', 'จำนวน (กองบุญ)', 'ยอดเงิน (บาท)', 'หมายเหตุ'],
+      ['กองบุญใหญ่ (2,000 บาท)', stats.quota.bigBooked, stats.quota.bigBooked * 2000, `ยืนยัน ${stats.quota.bigVerified} / รอตรวจ ${stats.quota.bigPending} / คงเหลือ ${stats.quota.bigRemaining}`],
+      ['กองบุญเล็ก (1,000 บาท)', stats.quota.smallBooked, stats.quota.smallBooked * 1000, `ยืนยัน ${stats.quota.smallVerified} / รอตรวจ ${stats.quota.smallPending} / คงเหลือ ${stats.quota.smallRemaining}`],
+      ['รวมกองบุญที่จองแล้วทั้งหมด', stats.quota.totalBooked, stats.finance.totalAmount, `ยืนยันแล้ว ${stats.finance.verifiedAmount.toLocaleString('th-TH')} บาท / รอตรวจ ${stats.finance.pendingAmount.toLocaleString('th-TH')} บาท`],
+      [],
+      ['สรุปยอดแยกตามธนาคารต้นทาง (เฉพาะรายการที่ยังไม่ถูกปฏิเสธ)', 'จำนวนรายการ', 'ยอดรวม (บาท)', 'ยืนยันแล้ว / รอตรวจ (บาท)'],
+    ];
+    Object.keys(bankAgg).forEach((bank) => {
+      const rec = bankAgg[bank];
+      summaryRows.push([
+        bank,
+        rec.count,
+        rec.amount,
+        `ยืนยัน ${rec.verified.toLocaleString('th-TH')} / รอตรวจ ${rec.pending.toLocaleString('th-TH')}`,
+      ]);
+    });
+
+    // Sheet 3: 5-Question Satisfaction Survey
+    const surveyRows = (state.data.surveys || []).map((s) => ({
+      'รหัสจอง': s.ref,
+      'วันที่ประเมิน': s.submittedAt,
+      'ข้อ 1 สะดวกใช้งาน': s.q1,
+      'ข้อ 2 ชัดเจนข้อมูล': s.q2,
+      'ข้อ 3 โอนและแนบสลิป': s.q3,
+      'ข้อ 4 สวยงามเหมาะสม': s.q4,
+      'ข้อ 5 พึงพอใจโดยรวม': s.q5,
+      'คะแนนเฉลี่ย': s.average,
+      'ข้อเสนอแนะ': s.comment || '',
+    }));
+
+    const wb = window.XLSX.utils.book_new();
+    const ws1 = window.XLSX.utils.json_to_sheet(sheet1Data);
+    ws1['!cols'] = [
+      { wch: 6 }, { wch: 13 }, { wch: 12 }, { wch: 19 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 24 },
+      { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 14 }, { wch: 26 },
+      { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 30 }, { wch: 14 },
+      { wch: 30 }, { wch: 24 }, { wch: 19 }, { wch: 42 },
+    ];
+    window.XLSX.utils.book_append_sheet(wb, ws1, 'ตรวจยอดเทียบStatement');
+
+    const ws2 = window.XLSX.utils.aoa_to_sheet(summaryRows);
+    ws2['!cols'] = [{ wch: 46 }, { wch: 22 }, { wch: 18 }, { wch: 42 }];
+    window.XLSX.utils.book_append_sheet(wb, ws2, 'สรุปยอดแยกกระเป๋า');
+
+    const ws3 = window.XLSX.utils.json_to_sheet(
+      surveyRows.length ? surveyRows : [{ 'รหัสจอง': '-', 'หมายเหตุ': 'ยังไม่มีข้อมูลแบบประเมิน' }]
+    );
+    ws3['!cols'] = [{ wch: 13 }, { wch: 19 }, { wch: 14 }, { wch: 14 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 12 }, { wch: 40 }];
+    window.XLSX.utils.book_append_sheet(wb, ws3, 'ผลประเมินความพึงพอใจ');
+
+    const dateTag = new Date().toISOString().slice(0, 10);
+    window.XLSX.writeFile(wb, `ตรวจยอดกองบุญ-บัวบุญ235-${dateTag}.xlsx`);
+    announce('ดาวน์โหลดไฟล์ Excel (.xlsx) สำหรับตรวจยอดเรียบร้อยแล้ว');
+  }
 
   function exportBookingsCsv() {
     const rows = getFilteredBookings();
@@ -384,17 +600,23 @@
       return;
     }
 
+    const dupMap = getDuplicateSlipRefs();
     const headers = [
       'รหัสจอง',
-      'วันเวลาจอง',
-      'ชื่อ-นามสกุลเจ้าภาพ',
-      'เบอร์โทรศัพท์',
-      'โรงเรียน/หน่วยงาน',
+      'สถานะ',
+      'วัน-เวลาโอนตามสลิป',
+      'ชื่อเจ้าของบัญชีผู้โอน (ตามสลิป)',
+      'ธนาคารต้นทาง',
+      'เลขที่อ้างอิงสลิป',
+      'ยอดโอนตามสลิป (บาท)',
+      'ยอดกองบุญที่ต้องชำระ (บาท)',
+      'ผลต่างยอดเงิน (บาท)',
+      'ผลการตรวจอัตโนมัติ',
       'กองบุญใหญ่ (2,000)',
       'กองบุญเล็ก (1,000)',
-      'ยอดเงินรวม (บาท)',
-      'เวลาโอนตามสลิป',
-      'สถานะ',
+      'ชื่อ-นามสกุลเจ้าภาพ',
+      'โรงเรียน/หน่วยงาน',
+      'เบอร์โทรศัพท์',
       'คำอธิษฐาน',
       'หมายเหตุแอดมิน',
       'ลิงก์สลิป Google Drive',
@@ -405,18 +627,25 @@
 
     rows.forEach((b) => {
       const statusTh = b.status === 'verified' ? 'ยืนยันแล้ว' : b.status === 'rejected' ? 'ไม่อนุมัติ' : 'รอตรวจสอบ';
+      const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
+      const flags = getBookingRiskFlags(b, dupMap);
       lines.push(
         [
           b.ref,
-          b.createdAt,
-          b.fullName,
-          `'${b.phone}`,
-          b.organization,
+          statusTh,
+          b.transferDateTime || b.createdAt,
+          b.transferAccountName || '',
+          b.transferBank || '',
+          b.slipRefNo ? `'${b.slipRefNo}` : '',
+          paid,
+          b.totalAmount,
+          paid - b.totalAmount,
+          flags.length ? flags.join(' | ') : 'ปกติ',
           b.bigQty,
           b.smallQty,
-          b.totalAmount,
-          b.transferDateTime,
-          statusTh,
+          b.fullName,
+          b.organization,
+          `'${b.phone}`,
           b.prayerNote,
           b.adminNote,
           b.slipViewUrl || '',
@@ -430,7 +659,7 @@
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `รายงานกองบุญ-บัวบุญ235-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `ตรวจยอดกองบุญ-บัวบุญ235-${new Date().toISOString().slice(0, 10)}.csv`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -607,6 +836,8 @@
     $('admin-refresh-btn').addEventListener('click', () => {
       loadAdminData().catch(() => {});
     });
+    const xlsxBtn = $('export-xlsx-btn');
+    if (xlsxBtn) xlsxBtn.addEventListener('click', exportBookingsExcel);
     $('export-csv-btn').addEventListener('click', exportBookingsCsv);
 
     const triggerAdminPdf = () => {

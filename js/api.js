@@ -8,7 +8,7 @@
 
   const STORAGE_KEYS = {
     CUSTOM_URL: 'buaboon235_custom_gas_url',
-    DEMO_DB: 'buaboon235_demo_db_v1',
+    DEMO_DB: 'buaboon235_demo_db_v2',
     ADMIN_TOKEN: 'buaboon235_admin_token',
     VISIT_SESSION: 'buaboon235_visited_day',
   };
@@ -91,7 +91,11 @@
           bigQty: 5,
           smallQty: 2,
           totalAmount: 12000,
+          transferredAmount: 12000,
           transferDateTime: '22/12/2569 09:11',
+          transferAccountName: 'นางสุภาวดี ศรีอุบล',
+          transferBank: 'กรุงไทย (Krungthai NEXT)',
+          slipRefNo: '691222091142',
           prayerNote: 'ขออนุโมทนาบุญในวาระฉลอง 235 ปี เมืองอุบลราชธานี และวันครูแห่งชาติ ครั้งที่ 71',
           slipImageUrl: demoSlipSvg('BB235-0001', 12000, '22/12/2569 09:11'),
           slipViewUrl: '',
@@ -109,7 +113,11 @@
           bigQty: 3,
           smallQty: 4,
           totalAmount: 10000,
+          transferredAmount: 10000,
           transferDateTime: '23/12/2569 11:29',
+          transferAccountName: 'นายสมชาย วัฒนธรรม',
+          transferBank: 'กสิกรไทย (K PLUS)',
+          slipRefNo: '691223112988',
           prayerNote: 'อุทิศส่วนกุศลแด่บูรพาจารย์ทุกท่าน',
           slipImageUrl: demoSlipSvg('BB235-0002', 10000, '23/12/2569 11:29'),
           slipViewUrl: '',
@@ -127,7 +135,11 @@
           bigQty: 4,
           smallQty: 3,
           totalAmount: 11000,
+          transferredAmount: 11000,
           transferDateTime: '24/12/2569 14:45',
+          transferAccountName: 'นางกัลยาณี ธรรมรักษ์',
+          transferBank: 'ไทยพาณิชย์ (SCB EASY)',
+          slipRefNo: '691224144501',
           prayerNote: 'ขอให้ครอบครัวมีความสุขความเจริญ สุขภาพแข็งแรง',
           slipImageUrl: demoSlipSvg('BB235-0003', 11000, '24/12/2569 14:45'),
           slipViewUrl: '',
@@ -145,7 +157,11 @@
           bigQty: 6,
           smallQty: 5,
           totalAmount: 17000,
+          transferredAmount: 17000,
           transferDateTime: '25/12/2569 08:21',
+          transferAccountName: 'นางสาวรัตนาภรณ์ สุขใจ (เหรัญญิก)',
+          transferBank: 'กรุงไทย (Krungthai NEXT)',
+          slipRefNo: '691225082177',
           prayerNote: 'ร่วมบุญใหญ่ตักบาตรพระ 235 รูป',
           slipImageUrl: demoSlipSvg('BB235-0004', 17000, '25/12/2569 08:21'),
           slipViewUrl: '',
@@ -163,7 +179,11 @@
           bigQty: 2,
           smallQty: 3,
           totalAmount: 7000,
+          transferredAmount: 7000,
           transferDateTime: '26/12/2569 06:38',
+          transferAccountName: 'นางพรทิพย์ บัวทอง',
+          transferBank: 'ออมสิน (MyMo)',
+          slipRefNo: '691226063819',
           prayerNote: 'น้อมรำลึกพระคุณครูและร่วมสร้างบุญใหญ่เมืองอุบล',
           slipImageUrl: demoSlipSvg('BB235-0005', 7000, '26/12/2569 06:38'),
           slipViewUrl: '',
@@ -181,7 +201,11 @@
           bigQty: 1,
           smallQty: 2,
           totalAmount: 4000,
+          transferredAmount: 4000,
           transferDateTime: '26/12/2569 07:03',
+          transferAccountName: 'นายวีระพงษ์ พันธุ์อุบล',
+          transferBank: 'กรุงเทพ (Bualuang mBanking)',
+          slipRefNo: '691226070355',
           prayerNote: 'ขอร่วมบุญกล่องตักบาตรวันครูแห่งชาติ',
           slipImageUrl: demoSlipSvg('BB235-0006', 4000, '26/12/2569 07:03'),
           slipViewUrl: '',
@@ -452,6 +476,24 @@
     const q = global.BUABOON_CONFIG.QUOTA;
     const bigQty = Math.max(0, parseInt(payload.bigQty, 10) || 0);
     const smallQty = Math.max(0, parseInt(payload.smallQty, 10) || 0);
+    const slipRefClean = String(payload.slipRefNo || '').trim().toUpperCase().replace(/\s+/g, '');
+
+    if (!String(payload.transferAccountName || '').trim()) {
+      throw new Error('กรุณากรอกชื่อเจ้าของบัญชีธนาคารที่โอนเงินตามสลิป');
+    }
+    if (!String(payload.transferBank || '').trim()) {
+      throw new Error('กรุณาเลือกธนาคารต้นทางที่โอนเงิน');
+    }
+    if (slipRefClean.length < 4) {
+      throw new Error('กรุณากรอกเลขที่อ้างอิงสลิปอย่างน้อย 4 ตัวอักษร');
+    }
+
+    const dup = db.bookings.find(
+      (b) => b.status !== 'rejected' && b.slipRefNo && b.slipRefNo.toUpperCase() === slipRefClean
+    );
+    if (dup) {
+      throw new Error(`เลขที่อ้างอิงสลิป "${slipRefClean}" ถูกใช้แจ้งโอนแล้วในรหัส ${dup.ref} กรุณาตรวจสอบสลิปอีกครั้ง`);
+    }
 
     if (bigQty > stats.quota.bigRemaining) {
       throw new Error(`กองบุญใหญ่คงเหลือเพียง ${stats.quota.bigRemaining} กองบุญ กรุณาปรับจำนวน`);
@@ -464,6 +506,7 @@
     const ref = 'BB235-' + String(db.lastSeq).padStart(4, '0');
     const createdAt = formatThaiNow();
     const totalAmount = bigQty * q.BIG_PRICE + smallQty * q.SMALL_PRICE;
+    const transferredAmount = Number(payload.transferredAmount) > 0 ? Number(payload.transferredAmount) : totalAmount;
     const phone = normalizePhone(payload.phone);
 
     const record = {
@@ -475,7 +518,11 @@
       bigQty,
       smallQty,
       totalAmount,
+      transferredAmount,
       transferDateTime: String(payload.transferDateTime || '').trim() || createdAt,
+      transferAccountName: String(payload.transferAccountName || '').trim(),
+      transferBank: String(payload.transferBank || '').trim(),
+      slipRefNo: slipRefClean,
       prayerNote: String(payload.prayerNote || '').trim(),
       slipImageUrl: payload.slipBase64,
       slipViewUrl: '',
@@ -532,7 +579,11 @@
         bigQty: b.bigQty,
         smallQty: b.smallQty,
         totalAmount: b.totalAmount,
+        transferredAmount: b.transferredAmount || b.totalAmount,
         transferDateTime: b.transferDateTime,
+        transferAccountName: b.transferAccountName || '',
+        transferBank: b.transferBank || '',
+        slipRefNo: b.slipRefNo || '',
         prayerNote: b.prayerNote,
         status: b.status,
         adminNote: b.adminNote,

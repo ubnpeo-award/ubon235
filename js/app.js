@@ -14,6 +14,7 @@
     slipFileName: '',
     lastBooking: null,
     submitting: false,
+    amountManuallyEdited: false,
   };
 
   const RATING_WORDS = {
@@ -378,6 +379,13 @@
         ? `ยืนยันการจองกองบุญและส่งสลิป (${formatNumber(total)} บาท)`
         : 'กรุณาเลือกจำนวนกองบุญ';
 
+    const amtInput = $('transferredAmount');
+    if (amtInput && !state.amountManuallyEdited) {
+      amtInput.value = total > 0 ? String(total) : '';
+    }
+    updateSmartQrDisplay(bigQty, smallQty, total);
+    checkAmountMismatch();
+
     if (bigQty + smallQty > 0) {
       $('qty-error').classList.remove('is-visible');
     }
@@ -390,6 +398,72 @@
       const maxVal = targetId === 'bigQty' ? bigRem : smallRem;
       btn.disabled = (delta < 0 && val <= 0) || (delta > 0 && val >= maxVal);
     });
+  }
+
+  function resolveQrMode(bigQty, smallQty) {
+    const modes = CFG.PAYMENT.QR_MODES;
+    if (bigQty === 1 && smallQty === 0) return { mode: modes.BIG_SINGLE, cls: 'is-big' };
+    if (bigQty === 0 && smallQty === 1) return { mode: modes.SMALL_SINGLE, cls: 'is-small' };
+    return { mode: modes.MULTI_BOX, cls: 'is-multi' };
+  }
+
+  function updateSmartQrDisplay(bigQty, smallQty, total) {
+    const { mode, cls } = resolveQrMode(bigQty, smallQty);
+    const pillText = mode.lockedAmount
+      ? mode.badgeText
+      : total > 0
+        ? `QR "กล่องบุญ" โอนยอดรวม ${formatNumber(total)} บาท (กรอกยอดเองในแอปธนาคาร)`
+        : mode.badgeText;
+    const helperText = mode.lockedAmount
+      ? mode.helperText
+      : total > 0
+        ? `จองรวม ${bigQty + smallQty} กล่อง (${formatNumber(total)} บาท) — สแกน QR กระเป๋า "กล่องบุญ" นี้แล้วกรอกยอด ${formatNumber(total)} บาท โอนรวมครั้งเดียวได้เลย (หรือหากสะดวกโอนทีละ 1 กล่อง ให้จองแยกทีละรายการ)`
+        : mode.helperText;
+
+    ['aside', 'mobile'].forEach((prefix) => {
+      const pill = $(`${prefix}-qr-mode-pill`);
+      if (pill) {
+        pill.className = `qr-mode-pill ${cls}`;
+        pill.textContent = pillText;
+      }
+      const img = $(`${prefix}-qr-img`);
+      if (img && img.getAttribute('src') !== mode.imagePath) {
+        img.src = mode.imagePath;
+        img.alt = `QR Code MAKE by KBank กระเป๋า${mode.pocketName} ชื่อบัญชี ${CFG.PAYMENT.ACCOUNT_NAME} เลขบัญชี ${CFG.PAYMENT.ACCOUNT_NO_MASKED}`;
+      }
+      const pocket = $(`${prefix}-qr-pocket`);
+      if (pocket) pocket.textContent = mode.pocketName;
+      const ref = $(`${prefix}-qr-ref`);
+      if (ref) ref.textContent = mode.refNo;
+      const dl = $(`${prefix}-qr-download`);
+      if (dl) {
+        dl.href = mode.imagePath;
+        dl.download = mode.downloadName;
+      }
+      const helper = $(`${prefix}-qr-helper`);
+      if (helper) helper.textContent = helperText;
+    });
+  }
+
+  function parseMoneyInput(val) {
+    const num = Number(String(val || '').replace(/,/g, '').trim());
+    return Number.isFinite(num) && num > 0 ? num : 0;
+  }
+
+  function checkAmountMismatch() {
+    const warn = $('amount-mismatch-warn');
+    const amtInput = $('transferredAmount');
+    if (!warn || !amtInput) return;
+    const bigQty = parseInt($('bigQty').value, 10) || 0;
+    const smallQty = parseInt($('smallQty').value, 10) || 0;
+    const expected = bigQty * CFG.QUOTA.BIG_PRICE + smallQty * CFG.QUOTA.SMALL_PRICE;
+    const entered = parseMoneyInput(amtInput.value);
+    if (expected > 0 && entered > 0 && entered !== expected) {
+      warn.textContent = `คำเตือน: ยอดโอนตามสลิป (${formatNumber(entered)} บาท) ไม่ตรงกับยอดกองบุญที่เลือก (${formatNumber(expected)} บาท) กรุณาตรวจสอบว่าไม่ได้เลือกสลิปจากโครงการอื่น (เช่น ค่าโล่)`;
+      warn.hidden = false;
+    } else {
+      warn.hidden = true;
+    }
   }
 
   function setupSteppers() {
@@ -650,6 +724,16 @@
             <span class="voucher-key">ยอดปัจจัยร่วมบุญ</span>
             <span class="voucher-val tabular" style="color: var(--plum-900); font-size: 1.05rem;">${formatNumber(b.totalAmount)} บาท</span>
           </div>
+          ${
+            b.transferAccountName
+              ? `<div class="voucher-row"><span class="voucher-key">ชื่อบัญชีผู้โอน (ตามสลิป)</span><span class="voucher-val">${escapeHtml(b.transferAccountName)}${b.transferBank ? ` (${escapeHtml(b.transferBank)})` : ''}</span></div>`
+              : ''
+          }
+          ${
+            b.slipRefNo
+              ? `<div class="voucher-row"><span class="voucher-key">เลขที่อ้างอิงสลิป</span><span class="voucher-val tabular">${escapeHtml(b.slipRefNo)}</span></div>`
+              : ''
+          }
           <div class="voucher-row">
             <span class="voucher-key">เวลาโอนตามสลิป</span>
             <span class="voucher-val tabular">${escapeHtml(b.transferDateTime || b.createdAt)}</span>
@@ -775,6 +859,32 @@
     const form = $('booking-form');
     setupAccessibleValidation(form);
 
+    const copyNameBtn = $('copy-donor-name-btn');
+    if (copyNameBtn) {
+      copyNameBtn.addEventListener('click', () => {
+        const donorName = $('fullName').value.trim();
+        if (!donorName) {
+          $('fullName').focus();
+          announce('กรุณากรอกชื่อ-นามสกุลผู้ร่วมบุญก่อน');
+          return;
+        }
+        const accInput = $('transferAccountName');
+        accInput.value = donorName;
+        accInput.dispatchEvent(new Event('input', { bubbles: true }));
+        accInput.focus();
+      });
+    }
+
+    const amtInput = $('transferredAmount');
+    if (amtInput) {
+      amtInput.addEventListener('input', () => {
+        state.amountManuallyEdited = true;
+        const parsed = parseMoneyInput(amtInput.value);
+        amtInput.setCustomValidity(parsed > 0 ? '' : 'กรุณากรอกยอดเงินที่โอนตามสลิป');
+        checkAmountMismatch();
+      });
+    }
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (state.submitting) return;
@@ -798,7 +908,15 @@
       const phoneDigits = phoneInput.value.replace(/\D/g, '');
       phoneInput.setCustomValidity(phoneDigits.length >= 9 && phoneDigits.length <= 10 ? '' : 'กรุณากรอกเบอร์โทร 9-10 หลัก');
 
-      const requiredTextFields = [$('fullName'), phoneInput, $('transferDateTime')];
+      const requiredTextFields = [
+        $('fullName'),
+        phoneInput,
+        $('transferAccountName'),
+        $('transferBank'),
+        $('slipRefNo'),
+        $('transferredAmount'),
+        $('transferDateTime'),
+      ];
       let firstInvalid = null;
       requiredTextFields.forEach((field) => {
         if (!field.checkValidity()) {
@@ -865,6 +983,10 @@
           bigQty,
           smallQty,
           transferDateTime: formatDateTimeInputThai($('transferDateTime').value),
+          transferAccountName: $('transferAccountName').value.trim(),
+          transferBank: $('transferBank').value,
+          slipRefNo: $('slipRefNo').value.trim().toUpperCase(),
+          transferredAmount: parseMoneyInput($('transferredAmount').value),
           prayerNote: $('prayerNote').value.trim(),
           showPublicName: $('showPublicName').checked,
           slipBase64: state.slipBase64,
@@ -878,6 +1000,7 @@
 
         // Reset form cleanly for next booking
         form.reset();
+        state.amountManuallyEdited = false;
         clearSlipSelection();
         setDefaultTransferTime();
         document.querySelectorAll('.survey-item').forEach((el) => el.classList.remove('is-answered', 'is-missing'));

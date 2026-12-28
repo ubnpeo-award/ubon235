@@ -6,7 +6,7 @@
   <title>หลังบ้านผู้ดูแลระบบ — บัวบุญ ๒๓๕ อุบลราชธานี</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2B1638">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232B1638'/%3E%3Cpath d='M32 11c6.4 8.5 9.6 16.5 9.6 23.4a9.6 9.6 0 1 1-19.2 0C22.4 27.5 25.6 19.5 32 11z' fill='none' stroke='%23F4DC9F' stroke-width='3.5' stroke-linejoin='round'/%3E%3Cpath d='M22.7 36.8C14.4 35.7 9 30.4 8 21.8c7.5 1.9 12.5 5.3 14.9 10.1M41.3 36.8c8.3-1.1 13.7-6.4 14.7-15-7.5 1.9-12.5 5.3-14.9 10.1M12 46.7c5.9 4.8 12.8 6.6 20 6.6s14.1-1.8 20-6.6' fill='none' stroke='%23F4DC9F' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/png" href="assets/logo-ubnpeo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,13 +18,8 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="index.html" class="brand-link">
-        <span class="brand-emblem" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3c2.4 3.2 3.6 6.2 3.6 8.8a3.6 3.6 0 1 1-7.2 0C8.4 9.2 9.6 6.2 12 3z"/>
-            <path d="M8.5 13.8C5.4 13.4 3.4 11.4 3 8.2c2.8.7 4.7 2 5.6 3.8"/>
-            <path d="M15.5 13.8c3.1-.4 5.1-2.4 5.5-5.6-2.8.7-4.7 2-5.6 3.8"/>
-            <path d="M4.5 17.5c2.2 1.8 4.8 2.5 7.5 2.5s5.3-.7 7.5-2.5"/>
-          </svg>
+        <span class="brand-emblem">
+          <img src="assets/logo-ubnpeo.png" alt="ตราสัญลักษณ์สำนักงานศึกษาธิการจังหวัดอุบลราชธานี" class="brand-logo-img" width="44" height="44">
         </span>
         <span class="brand-text">
           <span class="brand-name">ระบบหลังบ้าน บัวบุญ ๒๓๕</span>
@@ -126,13 +121,16 @@
               </svg>
               บันทึกภาพสถิติ
             </button>
-            <button type="button" id="export-csv-btn" class="btn btn-plum btn-sm">
+            <button type="button" id="export-xlsx-btn" class="btn btn-plum btn-sm">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              ส่งออก Excel / CSV
+              ดาวน์โหลด Excel (.xlsx)
+            </button>
+            <button type="button" id="export-csv-btn" class="btn btn-outline btn-sm">
+              CSV
             </button>
           </div>
         </div>
@@ -213,7 +211,7 @@
                 type="search"
                 id="filter-search"
                 class="input"
-                placeholder="ค้นหารหัสจอง ชื่อเจ้าภาพ เบอร์โทร หรือโรงเรียน/หน่วยงาน..."
+                placeholder="ค้นหารหัสจอง ชื่อเจ้าภาพ ชื่อบัญชีผู้โอน ธนาคาร เลขอ้างอิงสลิป หรือเบอร์โทร..."
               >
               <label for="filter-status" class="visually-hidden">กรองตามสถานะ</label>
               <select id="filter-status" class="select">
@@ -221,6 +219,7 @@
                 <option value="pending">รอตรวจสอบสลิป</option>
                 <option value="verified">ยืนยันการจองแล้ว</option>
                 <option value="rejected">ไม่อนุมัติ</option>
+                <option value="flagged">เฉพาะยอดไม่ตรง / สลิปซ้ำ</option>
               </select>
               <label for="filter-tier" class="visually-hidden">กรองตามประเภทกองบุญ</label>
               <select id="filter-tier" class="select">
@@ -238,10 +237,10 @@
                 <tr>
                   <th scope="col">รหัสจอง</th>
                   <th scope="col">เจ้าภาพ / หน่วยงาน</th>
-                  <th scope="col">เบอร์โทร</th>
+                  <th scope="col">บัญชีผู้โอน (ตามสลิป)</th>
                   <th scope="col">กองบุญ</th>
-                  <th scope="col">ยอดเงิน</th>
-                  <th scope="col">เวลาโอน</th>
+                  <th scope="col">ยอดเงิน / สลิป</th>
+                  <th scope="col">เวลาโอน / Ref</th>
                   <th scope="col">สถานะ</th>
                   <th scope="col">ตรวจสอบ</th>
                 </tr>
@@ -424,6 +423,7 @@
 
   <div id="admin-announcer" aria-live="polite" class="visually-hidden"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/report-export.js"></script>

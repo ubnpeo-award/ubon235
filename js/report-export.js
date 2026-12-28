@@ -284,10 +284,9 @@
           <thead>
             <tr>
               <th>รหัสจอง</th>
-              <th>ชื่อเจ้าภาพ / หน่วยงาน</th>
-              <th>เบอร์โทร</th>
-              <th>กองบุญใหญ่</th>
-              <th>กองบุญเล็ก</th>
+              <th>เจ้าภาพ / หน่วยงาน</th>
+              <th>บัญชีผู้โอน (ตามสลิป) / Ref</th>
+              <th>กองบุญ</th>
               <th>ยอดเงิน (บาท)</th>
               <th>สถานะ</th>
             </tr>
@@ -296,13 +295,16 @@
             ${bookings
               .map((b) => {
                 const st = b.status === 'verified' ? 'ยืนยันแล้ว' : b.status === 'rejected' ? 'ไม่อนุมัติ' : 'รอตรวจ';
+                const payerInfo = b.transferAccountName
+                  ? `${esc(b.transferAccountName)}${b.transferBank ? ` (${esc(b.transferBank)})` : ''}`
+                  : '-';
+                const refLine = b.slipRefNo ? `<div class="rep-org-sub tabular">Ref: ${esc(b.slipRefNo)} • ${esc(b.transferDateTime || '')}</div>` : '';
                 return `
                 <tr>
                   <td class="tabular"><strong>${esc(b.ref)}</strong></td>
                   <td>${esc(b.fullName)}${b.organization ? `<div class="rep-org-sub">${esc(b.organization)}</div>` : ''}</td>
-                  <td class="tabular">${esc(b.phone)}</td>
-                  <td class="tabular" style="text-align:center;">${fmt(b.bigQty)}</td>
-                  <td class="tabular" style="text-align:center;">${fmt(b.smallQty)}</td>
+                  <td>${payerInfo}${refLine}</td>
+                  <td class="tabular" style="text-align:center;">ใหญ่ ${fmt(b.bigQty)} / เล็ก ${fmt(b.smallQty)}</td>
                   <td class="tabular" style="text-align:right;"><strong>${fmt(b.totalAmount)}</strong></td>
                   <td>${st}</td>
                 </tr>`;
@@ -318,13 +320,8 @@
         <!-- Official Pha Kab Bua Header -->
         <div class="rep-header">
           <div class="rep-header-left">
-            <div class="rep-crest" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3c2.4 3.2 3.6 6.2 3.6 8.8a3.6 3.6 0 1 1-7.2 0C8.4 9.2 9.6 6.2 12 3z"/>
-                <path d="M8.5 13.8C5.4 13.4 3.4 11.4 3 8.2c2.8.7 4.7 2 5.6 3.8"/>
-                <path d="M15.5 13.8c3.1-.4 5.1-2.4 5.5-5.6-2.8.7-4.7 2-5.6 3.8"/>
-                <path d="M4.5 17.5c2.2 1.8 4.8 2.5 7.5 2.5s5.3-.7 7.5-2.5"/>
-              </svg>
+            <div class="rep-crest">
+              <img src="assets/logo-ubnpeo.png" alt="ตราสัญลักษณ์สำนักงานศึกษาธิการจังหวัดอุบลราชธานี" class="rep-crest-img" width="50" height="50">
             </div>
             <div>
               <h2 class="rep-title">รายงานสรุปสถิติกองบุญ บัวบุญ ๒๓๕ อุบลราชธานี</h2>
@@ -560,30 +557,51 @@
     ctx.fillText(centerSub, cx, cy + 34);
   }
 
-  function drawLotusEmblem(ctx, x, y) {
+  function loadSameOriginImage(src) {
+    return new Promise((resolve) => {
+      if (window.location && window.location.protocol === 'file:') {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawOfficialCrest(ctx, x, y, logoImg) {
     ctx.save();
-    roundRect(ctx, x, y, 76, 76, 16);
-    ctx.fillStyle = '#3B1E4F';
+    const r = 42;
+    const cx = x + r;
+    const cy = y + r;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
     ctx.fill();
     ctx.strokeStyle = COLORS.gold200;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.stroke();
 
-    ctx.translate(x + 14, y + 14);
-    ctx.scale(2.0, 2.0);
-    ctx.strokeStyle = COLORS.gold200;
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-
-    const p1 = new Path2D('M12 3c2.4 3.2 3.6 6.2 3.6 8.8a3.6 3.6 0 1 1-7.2 0C8.4 9.2 9.6 6.2 12 3z');
-    const p2 = new Path2D('M8.5 13.8C5.4 13.4 3.4 11.4 3 8.2c2.8.7 4.7 2 5.6 3.8');
-    const p3 = new Path2D('M15.5 13.8c3.1-.4 5.1-2.4 5.5-5.6-2.8.7-4.7 2-5.6 3.8');
-    const p4 = new Path2D('M4.5 17.5c2.2 1.8 4.8 2.5 7.5 2.5s5.3-.7 7.5-2.5');
-    ctx.stroke(p1);
-    ctx.stroke(p2);
-    ctx.stroke(p3);
-    ctx.stroke(p4);
+    if (logoImg) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 3, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.drawImage(logoImg, x + 3, y + 3, (r - 3) * 2, (r - 3) * 2);
+    } else {
+      // Offline file:/// fallback keeps canvas untainted
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 7, 0, Math.PI * 2);
+      ctx.strokeStyle = '#6E2269';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = '#6E2269';
+      ctx.textAlign = 'center';
+      ctx.font = '700 18px "Google Sans", "Noto Sans Thai", sans-serif';
+      ctx.fillText('ศธจ.', cx, cy - 2);
+      ctx.font = '600 14px "Google Sans", "Noto Sans Thai", sans-serif';
+      ctx.fillText('อุบลฯ', cx, cy + 18);
+    }
     ctx.restore();
   }
 
@@ -637,7 +655,8 @@
     }
     ctx.restore();
 
-    drawLotusEmblem(ctx, 64, 72);
+    const logoImg = await loadSameOriginImage('assets/logo-ubnpeo.png');
+    drawOfficialCrest(ctx, 60, 70, logoImg);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#FFFFFF';
@@ -1035,7 +1054,7 @@
 
     ctx.fillStyle = COLORS.gold200;
     ctx.font = '500 20px "Google Sans", "Noto Sans Thai", sans-serif';
-    ctx.fillText('ร่วมโอนปัจจัยผ่านพร้อมเพย์ นางสาว ตรงกมล บุตรโท  •  สอบถาม พระฉันทวัฒน์ สุรปญฺโญ โทร. 088-002-6301', W / 2, footY + 86);
+    ctx.fillText('ร่วมโอนปัจจัยผ่าน MAKE by KBank น.ส. ตรงกมล บุตรโท (xxx-x-x2337-x)  •  สอบถาม พระฉันทวัฒน์ สุรปญฺโญ โทร. 088-002-6301', W / 2, footY + 86);
 
     const dateTag = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
