@@ -24,14 +24,14 @@ window.BUABOON_CONFIG = {
     VENUE_TH: 'ณ ชั้น 3 สุนีย์ทาวเวอร์ จังหวัดอุบลราชธานี',
     ORGANIZER_PRIMARY: 'สำนักงานศึกษาธิการจังหวัดอุบลราชธานี กระทรวงศึกษาธิการ',
     ORGANIZER_PARTNER: 'ชมรมสร้างสรรค์คนดีศรีอุบล',
-    CONTACT_NAME: 'พระฉันทวัฒน์ สุรปญฺโญ',
-    CONTACT_PHONE: '088-002-6301',
-    CONTACT_PHONE_RAW: '0880026301',
+    CONTACT_NAME: 'นางสาวชญานิศา พงษ์กิ่ง',
+    CONTACT_PHONE: '090-958-9392',
+    CONTACT_PHONE_RAW: '0909589392',
   },
 
   PAYMENT: {
     BANK_NAME: 'SCB • Thai QR Payment (พร้อมเพย์ รับโอนได้ทุกธนาคาร)',
-    ACCOUNT_NAME: 'ชญานิศา',
+    ACCOUNT_NAME: 'นางสาวชญานิศา พงษ์กิ่ง',
     PROMPTPAY_MASKED: 'x-xxxx-xxxx168-7',
     QR_IMAGE_PATH: 'assets/qr-chayanisa.jpg',
     QR_DOWNLOAD_NAME: 'QR-พร้อมเพย์-ชญานิศา-บัวบุญ235.jpg',

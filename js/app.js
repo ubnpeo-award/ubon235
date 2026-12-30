@@ -823,7 +823,7 @@
     ctx.fillStyle = '#4A3856';
     ctx.font = '500 21px "Google Sans", "Noto Sans Thai", sans-serif';
     ctx.fillText('จัดโดย สำนักงานศึกษาธิการจังหวัดอุบลราชธานี ร่วมกับ ชมรมสร้างสรรค์คนดีศรีอุบล', 480, 1068);
-    ctx.fillText('ติดต่อสอบถาม พระฉันทวัฒน์ สุรปญฺโญ โทร. 088-002-6301', 480, 1098);
+    ctx.fillText('ติดต่อสอบถาม นางสาวชญานิศา พงษ์กิ่ง โทร. 090-958-9392', 480, 1098);
 
     const link = document.createElement('a');
     link.download = `บัตรยืนยันกองบุญ-${booking.ref}.png`;
@@ -1067,9 +1067,19 @@
       title.textContent = 'โปสเตอร์งานตักบาตรพระ 235 รูป ฉลอง 235 ปี เมืองอุบล ในวันครูแห่งชาติ ครั้งที่ 71';
     });
 
+    $('poster-switch-3').addEventListener('click', () => {
+      img.src = 'assets/poster-3.jpg';
+      title.textContent = 'กำหนดการพิธีตักบาตรพระ 235 รูป เนื่องในวันครู ครั้งที่ 71 (06.00 – 08.50 น.)';
+    });
+
+    $('poster-switch-4').addEventListener('click', () => {
+      img.src = 'assets/poster-4.jpg';
+      title.textContent = 'โปสเตอร์รายละเอียดการร่วมบุญใหญ่ ตักบาตรพระ 235 รูป (100 กองบุญ)';
+    });
+
     $('poster-switch-2').addEventListener('click', () => {
       img.src = 'assets/poster-2.jpg';
-      title.textContent = 'โปสเตอร์รายละเอียดกองบุญกล่องตักบาตร 235 รูป (100 กองบุญ)';
+      title.textContent = 'โปสเตอร์ประชาสัมพันธ์กองบุญกล่องตักบาตร 235 รูป';
     });
   }
 

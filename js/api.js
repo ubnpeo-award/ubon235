@@ -57,7 +57,7 @@
           <text x="260" y="274" text-anchor="middle" fill="#6B5A73" font-family="sans-serif" font-size="15">${timeText}</text>
           <line x1="44" y1="312" x2="476" y2="312" stroke="#E5DEC9" stroke-width="2" stroke-dasharray="6 6"/>
           <text x="48" y="360" fill="#6B5A73" font-family="sans-serif" font-size="16">ผู้รับโอน</text>
-          <text x="472" y="360" text-anchor="end" fill="#2B1638" font-family="sans-serif" font-size="18" font-weight="700">ชญานิศา (SCB)</text>
+          <text x="472" y="360" text-anchor="end" fill="#2B1638" font-family="sans-serif" font-size="18" font-weight="700">นางสาวชญานิศา พงษ์กิ่ง (SCB)</text>
           <text x="48" y="404" fill="#6B5A73" font-family="sans-serif" font-size="16">พร้อมเพย์</text>
           <text x="472" y="404" text-anchor="end" fill="#2B1638" font-family="sans-serif" font-size="17">x-xxxx-xxxx168-7</text>
           <text x="48" y="448" fill="#6B5A73" font-family="sans-serif" font-size="16">เลขที่บัญชี</text>
