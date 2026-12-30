@@ -400,48 +400,24 @@
     });
   }
 
-  function resolveQrMode(bigQty, smallQty) {
-    const modes = CFG.PAYMENT.QR_MODES;
-    if (bigQty === 1 && smallQty === 0) return { mode: modes.BIG_SINGLE, cls: 'is-big' };
-    if (bigQty === 0 && smallQty === 1) return { mode: modes.SMALL_SINGLE, cls: 'is-small' };
-    return { mode: modes.MULTI_BOX, cls: 'is-multi' };
-  }
-
   function updateSmartQrDisplay(bigQty, smallQty, total) {
-    const { mode, cls } = resolveQrMode(bigQty, smallQty);
-    const pillText = mode.lockedAmount
-      ? mode.badgeText
-      : total > 0
-        ? `QR "กล่องบุญ" โอนยอดรวม ${formatNumber(total)} บาท (กรอกยอดเองในแอปธนาคาร)`
-        : mode.badgeText;
-    const helperText = mode.lockedAmount
-      ? mode.helperText
-      : total > 0
-        ? `จองรวม ${bigQty + smallQty} กล่อง (${formatNumber(total)} บาท) — สแกน QR กระเป๋า "กล่องบุญ" นี้แล้วกรอกยอด ${formatNumber(total)} บาท โอนรวมครั้งเดียวได้เลย (หรือหากสะดวกโอนทีละ 1 กล่อง ให้จองแยกทีละรายการ)`
-        : mode.helperText;
+    const pillText =
+      total > 0
+        ? `สแกน QR แล้วระบุจำนวนเงิน ${formatNumber(total)} บาท`
+        : 'กรุณาเลือกจำนวนกองบุญด้านบน';
+    const helperHtml =
+      total > 0
+        ? `สแกน QR พร้อมเพย์ของ <strong>${escapeHtml(CFG.PAYMENT.ACCOUNT_NAME)}</strong> แล้วกรอกยอด <strong>${formatNumber(total)} บาท</strong> (แนะนำระบุบันทึกช่วยจำในแอปธนาคารว่า <code>ตักบาตร235</code>)`
+        : `เลือกจำนวนกองบุญก่อน จากนั้นสแกน QR พร้อมเพย์ของ <strong>${escapeHtml(CFG.PAYMENT.ACCOUNT_NAME)}</strong> เพื่อโอนเงิน`;
 
     ['aside', 'mobile'].forEach((prefix) => {
       const pill = $(`${prefix}-qr-mode-pill`);
       if (pill) {
-        pill.className = `qr-mode-pill ${cls}`;
+        pill.className = 'qr-mode-pill is-multi';
         pill.textContent = pillText;
       }
-      const img = $(`${prefix}-qr-img`);
-      if (img && img.getAttribute('src') !== mode.imagePath) {
-        img.src = mode.imagePath;
-        img.alt = `QR Code MAKE by KBank กระเป๋า${mode.pocketName} ชื่อบัญชี ${CFG.PAYMENT.ACCOUNT_NAME} เลขบัญชี ${CFG.PAYMENT.ACCOUNT_NO_MASKED}`;
-      }
-      const pocket = $(`${prefix}-qr-pocket`);
-      if (pocket) pocket.textContent = mode.pocketName;
-      const ref = $(`${prefix}-qr-ref`);
-      if (ref) ref.textContent = mode.refNo;
-      const dl = $(`${prefix}-qr-download`);
-      if (dl) {
-        dl.href = mode.imagePath;
-        dl.download = mode.downloadName;
-      }
       const helper = $(`${prefix}-qr-helper`);
-      if (helper) helper.textContent = helperText;
+      if (helper) helper.innerHTML = helperHtml;
     });
   }
 

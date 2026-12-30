@@ -232,12 +232,6 @@
     return !donor.includes(payer) && !payer.includes(donor);
   }
 
-  function resolveCloudPocket(b) {
-    if (b.bigQty === 1 && b.smallQty === 0) return 'กล่องบุญใหญ่ (2,000)';
-    if (b.bigQty === 0 && b.smallQty === 1) return 'กล่องบุญเล็ก (1,000)';
-    return 'กล่องบุญ (โอนรวม)';
-  }
-
   function renderBookingsTable() {
     const tbody = $('bookings-tbody');
     const list = getFilteredBookings();
@@ -269,7 +263,6 @@
         <td>
           <div style="font-weight: 600; color: var(--plum-900);">${escapeHtml(b.transferAccountName || '-')}</div>
           ${b.transferBank ? `<div style="font-size: 0.8rem; color: var(--ink-500);">${escapeHtml(b.transferBank)}</div>` : ''}
-          <div style="font-size: 0.76rem; color: var(--saffron-text); font-weight: 600; margin-top: 0.15rem;">กระเป๋า: ${escapeHtml(resolveCloudPocket(b))}</div>
           ${proxy ? '<span class="proxy-payer-tag">โอนแทนเจ้าภาพ</span>' : ''}
         </td>
         <td class="tabular">${escapeHtml(formatBoxes(b.bigQty, b.smallQty))}</td>
@@ -405,7 +398,6 @@
           <div class="voucher-row"><span class="voucher-key">หน่วยงาน/โรงเรียน</span><span class="voucher-val">${escapeHtml(booking.organization || '-')}</span></div>
           <div class="voucher-row"><span class="voucher-key">เบอร์โทร</span><span class="voucher-val tabular">${escapeHtml(booking.phone)}</span></div>
           <div class="voucher-row"><span class="voucher-key">ชื่อบัญชีผู้โอน (ตามสลิป)</span><span class="voucher-val" style="color: var(--plum-900);">${escapeHtml(booking.transferAccountName || '-')}</span></div>
-          <div class="voucher-row"><span class="voucher-key">กระเป๋า MAKE ที่รับโอน</span><span class="voucher-val" style="color: var(--saffron-text);">${escapeHtml(resolveCloudPocket(booking))}</span></div>
           <div class="voucher-row"><span class="voucher-key">ธนาคารต้นทาง</span><span class="voucher-val">${escapeHtml(booking.transferBank || '-')}</span></div>
           <div class="voucher-row"><span class="voucher-key">เลขที่อ้างอิงสลิป</span><span class="voucher-val tabular">${escapeHtml(booking.slipRefNo || '-')}</span></div>
           <div class="voucher-row"><span class="voucher-key">จำนวนกองบุญ</span><span class="voucher-val">${escapeHtml(formatBoxes(booking.bigQty, booking.smallQty))}</span></div>
@@ -476,7 +468,6 @@
         'รหัสจอง': b.ref,
         'สถานะ': statusLabel(b.status),
         'วัน-เวลาโอนตามสลิป': b.transferDateTime || b.createdAt,
-        'กระเป๋า MAKE by KBank': resolveCloudPocket(b),
         'ชื่อเจ้าของบัญชีผู้โอน (ตามสลิป)': b.transferAccountName || '-',
         'ลักษณะการโอน': isProxyTransfer(b) ? 'โอนแทนเจ้าภาพ (คนละชื่อ)' : 'โอนเอง',
         'ธนาคารต้นทาง': b.transferBank || '-',
@@ -497,23 +488,12 @@
       };
     });
 
-    // Sheet 2: Accounting Summary by Cloud Pocket, Status & Bank
+    // Sheet 2: Accounting Summary by Status & Bank
     const stats = state.data.stats;
-    const pocketAgg = {
-      'กล่องบุญใหญ่ (2,000)': { count: 0, amount: 0, verified: 0, pending: 0 },
-      'กล่องบุญเล็ก (1,000)': { count: 0, amount: 0, verified: 0, pending: 0 },
-      'กล่องบุญ (โอนรวม)': { count: 0, amount: 0, verified: 0, pending: 0 },
-    };
     const bankAgg = {};
     rows.forEach((b) => {
       if (b.status === 'rejected') return;
       const paid = Number(b.transferredAmount) > 0 ? Number(b.transferredAmount) : Number(b.totalAmount);
-      const pocket = resolveCloudPocket(b);
-      pocketAgg[pocket].count += 1;
-      pocketAgg[pocket].amount += paid;
-      if (b.status === 'verified') pocketAgg[pocket].verified += paid;
-      else pocketAgg[pocket].pending += paid;
-
       const bank = b.transferBank || 'ไม่ระบุธนาคาร';
       if (!bankAgg[bank]) bankAgg[bank] = { count: 0, amount: 0, verified: 0, pending: 0 };
       bankAgg[bank].count += 1;
@@ -523,20 +503,9 @@
     });
 
     const summaryRows = [
-      ['รายงานสรุปยอดตรวจเทียบ MAKE by KBank — บัวบุญ 235 อุบลราชธานี', '', '', ''],
-      ['บัญชีรับโอน', 'น.ส. ตรงกมล บุตรโท (MAKE by KBank เลขที่บัญชี xxx-x-x2337-x)', '', ''],
+      ['รายงานสรุปยอดตรวจเทียบ Statement — บัวบุญ 235 อุบลราชธานี', '', '', ''],
+      ['บัญชีรับโอน', 'ชญานิศา (SCB พร้อมเพย์หมายเลข x-xxxx-xxxx168-7)', '', ''],
       ['วันที่ส่งออกรายงาน', new Date().toLocaleString('th-TH'), '', ''],
-      [],
-      ['สรุปยอดแยกตาม 3 กระเป๋า MAKE by KBank (Cloud Pocket)', 'จำนวนรายการ', 'ยอดรวม (บาท)', 'ยืนยันแล้ว / รอตรวจ (บาท)'],
-      ...Object.keys(pocketAgg).map((pk) => {
-        const rec = pocketAgg[pk];
-        return [
-          pk,
-          rec.count,
-          rec.amount,
-          `ยืนยัน ${rec.verified.toLocaleString('th-TH')} / รอตรวจ ${rec.pending.toLocaleString('th-TH')}`,
-        ];
-      }),
       [],
       ['หมวดสรุปยอดกองบุญ', 'จำนวน (กองบุญ)', 'ยอดเงิน (บาท)', 'หมายเหตุ'],
       ['กองบุญใหญ่ (2,000 บาท)', stats.quota.bigBooked, stats.quota.bigBooked * 2000, `ยืนยัน ${stats.quota.bigVerified} / รอตรวจ ${stats.quota.bigPending} / คงเหลือ ${stats.quota.bigRemaining}`],
@@ -571,7 +540,7 @@
     const wb = window.XLSX.utils.book_new();
     const ws1 = window.XLSX.utils.json_to_sheet(sheet1Data);
     ws1['!cols'] = [
-      { wch: 6 }, { wch: 13 }, { wch: 12 }, { wch: 19 }, { wch: 22 }, { wch: 28 }, { wch: 22 }, { wch: 24 },
+      { wch: 6 }, { wch: 13 }, { wch: 12 }, { wch: 19 }, { wch: 28 }, { wch: 22 }, { wch: 24 },
       { wch: 18 }, { wch: 16 }, { wch: 18 }, { wch: 14 }, { wch: 26 },
       { wch: 12 }, { wch: 12 }, { wch: 26 }, { wch: 30 }, { wch: 14 },
       { wch: 30 }, { wch: 24 }, { wch: 19 }, { wch: 42 },
@@ -580,7 +549,7 @@
 
     const ws2 = window.XLSX.utils.aoa_to_sheet(summaryRows);
     ws2['!cols'] = [{ wch: 46 }, { wch: 22 }, { wch: 18 }, { wch: 42 }];
-    window.XLSX.utils.book_append_sheet(wb, ws2, 'สรุปยอดแยกกระเป๋า');
+    window.XLSX.utils.book_append_sheet(wb, ws2, 'สรุปยอดแยกธนาคาร');
 
     const ws3 = window.XLSX.utils.json_to_sheet(
       surveyRows.length ? surveyRows : [{ 'รหัสจอง': '-', 'หมายเหตุ': 'ยังไม่มีข้อมูลแบบประเมิน' }]

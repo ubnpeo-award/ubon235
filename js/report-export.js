@@ -1054,7 +1054,7 @@
 
     ctx.fillStyle = COLORS.gold200;
     ctx.font = '500 20px "Google Sans", "Noto Sans Thai", sans-serif';
-    ctx.fillText('ร่วมโอนปัจจัยผ่าน MAKE by KBank น.ส. ตรงกมล บุตรโท (xxx-x-x2337-x)  •  สอบถาม พระฉันทวัฒน์ สุรปญฺโญ โทร. 088-002-6301', W / 2, footY + 86);
+    ctx.fillText('ร่วมโอนปัจจัยผ่านพร้อมเพย์ SCB ชญานิศา (x-xxxx-xxxx168-7)  •  สอบถาม พระฉันทวัฒน์ สุรปญฺโญ โทร. 088-002-6301', W / 2, footY + 86);
 
     const dateTag = new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
